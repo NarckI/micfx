@@ -1,0 +1,4 @@
+plugin/target/
+vendor/
+__pycache__/
+df-test-*.wav
