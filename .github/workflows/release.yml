@@ -1,0 +1,91 @@
+# Builds MicFX and publishes a GitHub release.
+#   Push a tag like v0.2.0  -> build, test, create the release with the tarball attached.
+#   "Run workflow" button   -> build and test only; the tarball is kept as a workflow artifact.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    # Older glibc than Debian 12 / Ubuntu 24.04, so the .so files run on most current distros.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libspeexdsp1
+          rustup toolchain install stable --profile minimal
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            plugin/target
+            vendor/DeepFilterNet/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('plugin/Cargo.lock') }}-df1
+
+      - name: Build MicFX plugin
+        run: cd plugin && cargo build --release
+
+      - name: Test MicFX plugin
+        run: python3 tests/test_plugin.py plugin/target/release/libmicfx_ladspa.so
+
+      - name: Build DeepFilterNet plugin
+        run: |
+          if [ ! -d vendor/DeepFilterNet/.git ]; then
+            rm -rf vendor/DeepFilterNet
+            git clone --depth 1 https://github.com/Rikorose/DeepFilterNet.git vendor/DeepFilterNet
+          fi
+          cd vendor/DeepFilterNet && cargo build --release -p deep-filter-ladspa
+
+      - name: Package
+        id: pkg
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then VER="$GITHUB_REF_NAME"; else VER="dev-${GITHUB_SHA::7}"; fi
+          NAME="micfx-${VER}-linux-x86_64"
+          mkdir -p "dist/$NAME/prebuilt"
+          cp README.md engine.py micfx.py micfx_tray.py install.sh "dist/$NAME/"
+          cp plugin/target/release/libmicfx_ladspa.so "dist/$NAME/prebuilt/"
+          cp vendor/DeepFilterNet/target/release/libdeep_filter_ladspa.so "dist/$NAME/prebuilt/"
+          tar -C dist -czf "dist/$NAME.tar.gz" "$NAME"
+          (cd dist && sha256sum "$NAME.tar.gz" > "$NAME.tar.gz.sha256")
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Keep as workflow artifact (manual runs)
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.pkg.outputs.name }}
+          path: dist/${{ steps.pkg.outputs.name }}.tar.gz*
+
+      - name: Create GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NAME="${{ steps.pkg.outputs.name }}"
+          cat > notes.md <<NOTES
+          ## Install
+          \`\`\`bash
+          tar xzf $NAME.tar.gz
+          cd $NAME
+          ./install.sh               # or ./install.sh --deepfilter
+          \`\`\`
+          The plugins are prebuilt, so Rust/cargo isn't needed. Keep the extracted folder where it is:
+          the \`micfx\` command and app-menu entry point into it.
+
+          Still needed from your distro: PipeWire, Python 3 + GTK4 + libadwaita + PyGObject,
+          \`libspeexdsp1\`, \`lsp-plugins-lv2\` (see the README).
+          NOTES
+          gh release create "$GITHUB_REF_NAME" dist/$NAME.tar.gz dist/$NAME.tar.gz.sha256 \
+            --title "MicFX $GITHUB_REF_NAME" --notes-file notes.md --generate-notes

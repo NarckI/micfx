@@ -9,19 +9,32 @@ LIB_DIR="$HOME/.local/lib/micfx"
 UNIT_DIR="$HOME/.config/systemd/user"
 CARGO="${CARGO:-$(command -v cargo || echo "$HOME/.cargo/bin/cargo")}"
 
-echo "==> Building MicFX plugin"
-(cd plugin && "$CARGO" build --release)
+# Release tarballs ship ready-built plugins in prebuilt/; a git checkout builds them.
 mkdir -p "$LIB_DIR"
-install -m 755 plugin/target/release/libmicfx_ladspa.so "$LIB_DIR/libmicfx_ladspa.so.new"
+if [[ -f prebuilt/libmicfx_ladspa.so ]]; then
+  echo "==> Using prebuilt MicFX plugin"
+  SRC=prebuilt/libmicfx_ladspa.so
+else
+  echo "==> Building MicFX plugin"
+  (cd plugin && "$CARGO" build --release)
+  SRC=plugin/target/release/libmicfx_ladspa.so
+fi
+install -m 755 "$SRC" "$LIB_DIR/libmicfx_ladspa.so.new"
 mv -f "$LIB_DIR/libmicfx_ladspa.so.new" "$LIB_DIR/libmicfx_ladspa.so"
 
 if [[ "${1:-}" == "--deepfilter" ]]; then
-  echo "==> Building DeepFilterNet plugin (takes a while)"
-  if [[ ! -d vendor/DeepFilterNet ]]; then
-    git clone --depth 1 https://github.com/Rikorose/DeepFilterNet.git vendor/DeepFilterNet
+  if [[ -f prebuilt/libdeep_filter_ladspa.so ]]; then
+    echo "==> Using prebuilt DeepFilterNet plugin"
+    SRC=prebuilt/libdeep_filter_ladspa.so
+  else
+    echo "==> Building DeepFilterNet plugin (takes a while)"
+    if [[ ! -d vendor/DeepFilterNet ]]; then
+      git clone --depth 1 https://github.com/Rikorose/DeepFilterNet.git vendor/DeepFilterNet
+    fi
+    (cd vendor/DeepFilterNet && "$CARGO" build --release -p deep-filter-ladspa)
+    SRC=vendor/DeepFilterNet/target/release/libdeep_filter_ladspa.so
   fi
-  (cd vendor/DeepFilterNet && "$CARGO" build --release -p deep-filter-ladspa)
-  install -m 755 vendor/DeepFilterNet/target/release/libdeep_filter_ladspa.so "$LIB_DIR/libdeep_filter_ladspa.so.new"
+  install -m 755 "$SRC" "$LIB_DIR/libdeep_filter_ladspa.so.new"
   mv -f "$LIB_DIR/libdeep_filter_ladspa.so.new" "$LIB_DIR/libdeep_filter_ladspa.so"
 fi
 

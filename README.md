@@ -33,6 +33,16 @@ sudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 libspeexdsp1 lsp-plugins
 ```
 
 ## Install
+**From a release (no Rust needed):** download `micfx-<version>-linux-x86_64.tar.gz` from the
+[Releases](https://github.com/NarckI/micfx/releases) page, then:
+```bash
+tar xzf micfx-*-linux-x86_64.tar.gz
+cd micfx-*-linux-x86_64
+./install.sh                # or ./install.sh --deepfilter (prebuilt, no slow build)
+```
+Keep the extracted folder where it is: the `micfx` command and the app-menu entry point into it.
+
+**From source:**
 ```bash
 git clone https://github.com/NarckI/micfx.git
 cd micfx
