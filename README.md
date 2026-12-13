@@ -1,6 +1,6 @@
 # MicFX
 
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/narck)
+[![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/narck)
 
 A small EasyEffects-style microphone processor for Linux (PipeWire), with nothing but the mic effects you actually need. It creates a virtual microphone called **"MicFX Microphone"** that apps like Discord, Meet or OBS can record from.
 
