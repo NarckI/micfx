@@ -85,3 +85,6 @@ rm -rf ~/.local/lib/micfx ~/.config/micfx ~/.local/bin/micfx \
        ~/.config/systemd/user/micfx*.service ~/.local/share/applications/micfx*.desktop \
        ~/.config/autostart/micfx-tray.desktop
 ```
+
+## License
+[MIT](LICENSE)

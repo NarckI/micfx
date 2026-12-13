@@ -3,6 +3,7 @@ name = "micfx-ladspa"
 version = "0.1.0"
 edition = "2021"
 description = "LADSPA plugins for MicFX: RNNoise (nnnoiseless) and Speex preprocessor"
+license = "MIT"
 
 [lib]
 name = "micfx_ladspa"
