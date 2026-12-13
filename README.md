@@ -1,6 +1,8 @@
 # MicFX
 
-[![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/narck)
+[![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/narck) [![GCash / Maya](https://img.shields.io/badge/GCash%20%2F%20Maya-QR-007DFE)](.github/gcash-qr.png)
+
+**Pinoy?** Tip via GCash or Maya: scan the [QR code](.github/gcash-qr.png) with your GCash, Maya or bank app.
 
 A small EasyEffects-style microphone processor for Linux (PipeWire), with nothing but the mic effects you actually need. It creates a virtual microphone called **"MicFX Microphone"** that apps like Discord, Meet or OBS can record from.
 
