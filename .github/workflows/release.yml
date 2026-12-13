@@ -54,7 +54,7 @@ jobs:
           if [ "$GITHUB_REF_TYPE" = tag ]; then VER="$GITHUB_REF_NAME"; else VER="dev-${GITHUB_SHA::7}"; fi
           NAME="micfx-${VER}-linux-x86_64"
           mkdir -p "dist/$NAME/prebuilt"
-          cp README.md engine.py micfx.py micfx_tray.py install.sh "dist/$NAME/"
+          cp README.md LICENSE engine.py micfx.py micfx_tray.py install.sh "dist/$NAME/"
           cp plugin/target/release/libmicfx_ladspa.so "dist/$NAME/prebuilt/"
           cp vendor/DeepFilterNet/target/release/libdeep_filter_ladspa.so "dist/$NAME/prebuilt/"
           tar -C dist -czf "dist/$NAME.tar.gz" "$NAME"
