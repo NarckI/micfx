@@ -30,10 +30,43 @@ def headless_apply():
     resolve_device(s)
     engine.save_settings(s)
     engine.Engine().restart(s)
+    if not engine.Engine().service_active():
+        sys.exit("MicFX failed to start. See micfx log.")
     print(f"MicFX chain running on {s['device'] or 'default mic'}")
 
 
-if "--apply" in sys.argv:
+if sys.argv[1:] in (["help"], ["--help"], ["-h"]):
+    print("Usage: micfx [start|stop|restart|status|log [N]|--apply] (no arguments opens the window)")
+    sys.exit()
+
+if sys.argv[1:] == ["stop"]:
+    # Use the tray's normal quit action, preserving login preferences.
+    for app in ("Tray", "MicFX"):
+        result = subprocess.run([
+            "gdbus", "call", "--session", "--dest", f"local.micfx.{app}",
+            "--object-path", f"/local/micfx/{app}", "--method",
+            "org.gtk.Actions.Activate", "quit", "[]", "{}",
+        ], capture_output=True, timeout=6)
+        if result.returncode == 0:
+            break
+    if engine.Engine().service_active():
+        sys.exit(subprocess.call(["systemctl", "--user", "stop", engine.SERVICE]))
+    print("Not running." if result.returncode else "Stopped.")
+    sys.exit()
+
+if sys.argv[1:] == ["status"]:
+    print("Running." if engine.Engine().service_active() else "Not running.")
+    sys.exit()
+
+if sys.argv[1:2] == ["log"]:
+    sys.exit(subprocess.call(["journalctl", "--user", "-u", engine.SERVICE,
+                              "--no-pager", "-n", sys.argv[2] if len(sys.argv) > 2 else "30"]))
+
+if sys.argv[1:] == ["start"] and engine.Engine().service_active():
+    print("Already running.")
+    sys.exit()
+
+if "--apply" in sys.argv or sys.argv[1:] in (["start"], ["restart"]):
     headless_apply()
     sys.exit(0)
 
