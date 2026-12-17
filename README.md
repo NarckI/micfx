@@ -12,6 +12,10 @@ The processing chain:
 
 MicFX never gates the signal with voice detection (VAD). Mixing VAD with auto-gain and a noise gate is a common cause of words getting cut off, so it's left out on purpose.
 
+## Screenshots
+
+![MicFX main window: input device, level meters, presets and effects chain](screenshots/main-window.png)
+
 ## Features
 - GTK4 / libadwaita window: pick the input device, turn effects on and off, adjust each one live
 - Input and output level meters, plus a warning when the mic is sending pure silence (hardware mute)
