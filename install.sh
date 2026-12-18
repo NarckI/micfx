@@ -69,20 +69,11 @@ Categories=AudioVideo;Audio;
 Keywords=microphone;noise;compressor;easyeffects;
 EOF
 
-mkdir -p "$HOME/.config/autostart"
-cat > "$HOME/.config/autostart/micfx-tray.desktop" <<EOF
-[Desktop Entry]
-Type=Application
-Name=MicFX tray
-Comment=MicFX tray icon
-Exec=python3 $APP_DIR/micfx_tray.py
-Icon=audio-input-microphone
-X-GNOME-Autostart-enabled=true
-NoDisplay=true
-EOF
+# No autostart: MicFX starts only when the window is opened (user request 2026-12-18).
+rm -f "$HOME/.config/autostart/micfx-tray.desktop" "$HOME/.config/autostart/micfx.desktop"
 
 systemctl --user daemon-reload
-systemctl --user enable micfx.service >/dev/null
+systemctl --user disable micfx.service >/dev/null 2>&1 || true
 python3 "$APP_DIR/micfx.py" --apply
 setsid python3 "$APP_DIR/micfx_tray.py" >/dev/null 2>&1 < /dev/null &
 echo "==> Done. Open \"MicFX\" from the app menu."

@@ -23,7 +23,7 @@ MicFX never gates the signal with voice detection (VAD). Mixing VAD with auto-ga
 - **Listen to my mic** to hear the processed signal
 - Optional "use as default microphone" switch
 - Tray icon to switch presets or quit
-- Runs as a systemd user service, so it keeps working with the window closed and starts at login
+- Runs as a systemd user service, so it keeps working with the window closed. It does not start at login: open MicFX to start it
 - Changes apply live with no audio drop; the chain restarts only when the device or plugin set changes
 
 ## Requirements
